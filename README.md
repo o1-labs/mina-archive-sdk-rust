@@ -17,6 +17,21 @@ mina-archive-sdk = "2.1"
 tokio = { version = "1", features = ["full"] }
 ```
 
+### TLS
+
+`https://` endpoints use the system's OpenSSL (feature `native-tls`, on by
+default). To build without OpenSSL, for example for a static binary or a
+package that must not depend on one `libssl` version, use rustls with the
+Mozilla root certificates:
+
+```toml
+[dependencies]
+mina-archive-sdk = { version = "2.1", default-features = false, features = ["rustls-tls"] }
+```
+
+Without either feature the client speaks only `http://`, which is enough for
+a local Archive Node API.
+
 Minimum supported Rust version: **1.88**, declared as `rust-version` in
 `Cargo.toml` and built in CI on exactly that toolchain, so a dependency bump
 cannot raise the real floor without failing the build.
@@ -328,6 +343,10 @@ wraps it and needs `ENABLE_USER_COMMANDS_QUERY=true` on an Archive-Node-API
 2.1.0 server; a server without it answers `Error::Graphql` with
 `Cannot query field "userCommands"`. Every other method is unchanged and keeps
 working against a 2.0 server.
+
+2.1.0 also adds the features `native-tls` (the default, as in 2.0) and
+`rustls-tls`, which choose the TLS of `https://` endpoints (see [TLS](#tls)).
+The default build is the same as in 2.0.
 
 ### Migrating from 1.x to 2.0
 
